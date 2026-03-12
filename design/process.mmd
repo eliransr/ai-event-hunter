@@ -1,0 +1,50 @@
+%%{ init: { "themeVariables": { "fontSize": "16px", "edgeLabelBackground":"#eaeaea" }, "flowchart": { "curve": "monotoneX" } } }%%
+
+flowchart TD
+
+  %%--- Pipeline A: RSS Monitor ---%%
+  subgraph A["Pipeline A: RSS Monitor (live)"]
+    direction TB
+    A1["Curated RSS Feeds"]:::source
+    A2([New links]):::normal
+    A3{{"Web Unlocker\nscrape"}}:::process
+    A4["Clean HTML → text"]:::process
+    A5["LLM validation + extraction"]:::llm
+    A1 --> A2 --> A3 --> A4 --> A5
+  end
+
+  %%--- Pipeline B: SERP Hunter ---%%
+  subgraph B["Pipeline B: SERP Hunter (in development)"]
+    direction TB
+    B1["Keywords + regions"]:::source
+    B2([serp_query_generator.py]):::process
+    B3[[SERP API queries]]:::process
+    B4(["Top 10 URLs"]):::normal
+    B5{{"Classifier:\nsingle vs list"}}:::decision
+    B6{{"Web Unlocker\nscrape"}}:::process
+    B7([Extract sub-links]):::normal
+    B8["Clean HTML → text"]:::process
+    B9["LLM validation + extraction"]:::llm
+
+    B1 --> B2 --> B3 --> B4 --> B5
+    B5 --"single"--> B6
+    B5 --"list"--> B7 --> B6
+    B6 --> B8 --> B9
+  end
+
+  %%--- Hints node ---%%
+  C1["Hints: title + desc + geo buckets"]:::hint
+  C1 -.-> A5
+  C1 -.-> B9
+
+  %%-- Classes for style --%%
+  classDef source fill:#2986cc,stroke:#222,color:#fff,font-weight:bold;
+  classDef llm fill:#ffd966,stroke:#333,color:#333,font-weight:bold;
+  classDef process fill:#b6d7a8,stroke:#222,color:#333;
+  classDef decision fill:#f4cccc,stroke:#c00,stroke-width:2px,color:#333,font-weight:bold;
+  classDef hint fill:#ffe599,stroke:#ff9900,color:#a57b00;
+  classDef normal fill:#fff,stroke:#666;
+
+  %%-- Subgraph background coloring (simulate "highlight box") --%%
+  style A fill:#eef2fb,stroke:#89abe3,stroke-width:2px
+  style B fill:#fcfbe8,stroke:#dab875,stroke-width:2px
